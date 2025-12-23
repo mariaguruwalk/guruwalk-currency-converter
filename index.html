@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Currency Converter | GuruWalk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: #ffffff;
+  color: #000;
+}
+
+header {
+  background: #ff5a5f;
+  text-align: center;
+  padding: 20px;
+}
+
+header img {
+  max-width: 260px;
+}
+
+main {
+  max-width: 420px;
+  margin: 30px auto;
+  padding: 20px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.lang-switch {
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+.lang-switch button {
+  width: auto;
+  padding: 6px 10px;
+  margin-left: 5px;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid #ff5a5f;
+  background: #ffffff;
+  color: #ff5a5f;
+  font-weight: bold;
+}
+
+.lang-switch button.active {
+  background: #ff5a5f;
+  color: #ffffff;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.currency-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.currency-selects {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.swap-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 18px;
+  background: #ffffff;
+  color: #ff5a5f;
+  border: 2px solid #ff5a5f;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+button.main-btn {
+  width: 100%;
+  background: #ff5a5f;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-top: 10px;
+}
+
+#result {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+footer {
+  margin: 25px auto;
+  max-width: 600px;
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="guruwalk.png" alt="GuruWalk">
+</header>
+
+<main>
+  <div class="lang-switch">
+    <button id="btnEN" class="active">EN</button>
+    <button id="btnES">ES</button>
+  </div>
+
+  <h2 id="title"></h2>
+
+  <input type="number" id="amount">
+
+  <div class="currency-row">
+    <div class="currency-selects">
+      <select id="from"></select>
+      <select id="to"></select>
+    </div>
+    <button type="button" id="swapBtn" class="swap-btn">⇄</button>
+  </div>
+
+  <button id="convertBtn" class="main-btn"></button>
+
+  <div id="result"></div>
+</main>
+
+<footer>
+  <div id="sourceText"></div>
+  <div id="disclaimerText"></div>
+</footer>
+
+<script>
+/* ================= TEXTS ================= */
+const texts = {
+  en: {
+    title: "Currency converter",
+    amount: "Amount",
+    convert: "Convert",
+    source: "Indicative exchange rates · Source: HexaRate",
+    disclaimer:
+      "Remember that Free Tours do not have a fixed price. At the end, each person contributes to the guide the amount they consider fair based on their satisfaction. As a guideline, GuruWalk recommends between €15 and $50 per participant."
+  },
+  es: {
+    title: "Conversor de monedas",
+    amount: "Cantidad",
+    convert: "Convertir",
+    source: "Tipos de cambio orientativos · Fuente: HexaRate",
+    disclaimer:
+      "Recuerda que los Free Tours no tienen un precio fijo. Al finalizar, cada persona aporta al guía la cantidad que considere justa según su satisfacción. Como orientación, GuruWalk recomienda entre 15€ y 50$ por asistente."
+  }
+};
+
+/* ================= CURRENCY CODES ================= */
+const currencyCodes = [
+  "AFN","ALL","AMD","ANG","AOA","ARS","AUD","AWG","AZN","BAM","BBD","BDT","BGN","BHD","BIF","BND",
+  "BOB","BRL","BSD","BTN","BWP","CAD","CHF","CLP","CNY","COP","CRC","CUP","CVE","CZK",
+  "DKK","DOP","DZD","EGP","ERN","ETB","EUR","GHS","GIP","GMD","GNF","GTQ",
+  "HNL","HRK","HUF","IDR","ILS","INR","IQD","IRR","ISK","JMD","JOD","JPY",
+  "KES","KGS","KHR","KPW","KRW","KWD","KZT","LAK","LBP","LKR","LRD","LSL","LYD",
+  "MAD","MDL","MGA","MKD","MMK","MNT","MOP","MUR","MWK","MXN","MYR","MZN",
+  "NAD","NGN","NOK","NPR","NZD","OMR","PAB","PEN","PHP","PKR","PLN","PYG",
+  "QAR","RON","RSD","RUB","RWF","SAR","SCR","SDG","SEK","SGD","SLL","SOS","SRD","SSP","SZL",
+  "THB","TJS","TND","TRY","TWD","TZS","UAH","UGX","USD","UYU","VES","VND",
+  "XAF","XCD","XOF","XPF","ZAR","ZMW","ZWL"
+];
+
+/* ================= CURRENCY NAMES (FULL & CORRECT) ================= */
+const currencyNames = {
+  en: {
+    AFN:"Afghan Afghani", ALL:"Albanian Lek", AMD:"Armenian Dram",
+    ANG:"Netherlands Antillean Guilder", AOA:"Angolan Kwanza",
+    ARS:"Argentine Peso", AUD:"Australian Dollar", AWG:"Aruban Florin",
+    AZN:"Azerbaijani Manat", BAM:"Bosnia-Herzegovina Convertible Mark",
+    BBD:"Barbadian Dollar", BDT:"Bangladeshi Taka", BGN:"Bulgarian Lev",
+    BHD:"Bahraini Dinar", BIF:"Burundian Franc", BND:"Brunei Dollar",
+    BOB:"Bolivian Boliviano", BRL:"Brazilian Real", BSD:"Bahamian Dollar",
+    BTN:"Bhutanese Ngultrum", BWP:"Botswana Pula",
+    CAD:"Canadian Dollar", CHF:"Swiss Franc", CLP:"Chilean Peso",
+    CNY:"Chinese Yuan (Renminbi)", COP:"Colombian Peso",
+    CRC:"Costa Rican Colón", CUP:"Cuban Peso", CVE:"Cape Verdean Escudo",
+    CZK:"Czech Koruna",
+    DKK:"Danish Krone", DOP:"Dominican Peso", DZD:"Algerian Dinar",
+    EGP:"Egyptian Pound", ERN:"Eritrean Nakfa", ETB:"Ethiopian Birr",
+    EUR:"Euro",
+    GHS:"Ghanaian Cedi", GIP:"Gibraltar Pound", GMD:"Gambian Dalasi",
+    GNF:"Guinean Franc", GTQ:"Guatemalan Quetzal",
+    HNL:"Honduran Lempira", HRK:"Croatian Kuna", HUF:"Hungarian Forint",
+    IDR:"Indonesian Rupiah", ILS:"Israeli New Shekel", INR:"Indian Rupee",
+    IQD:"Iraqi Dinar", IRR:"Iranian Rial", ISK:"Icelandic Króna",
+    JMD:"Jamaican Dollar", JOD:"Jordanian Dinar", JPY:"Japanese Yen",
+    KES:"Kenyan Shilling", KGS:"Kyrgyzstani Som", KHR:"Cambodian Riel",
+    KPW:"North Korean Won", KRW:"South Korean Won", KWD:"Kuwaiti Dinar",
+    KZT:"Kazakhstani Tenge",
+    LAK:"Lao Kip", LBP:"Lebanese Pound", LKR:"Sri Lankan Rupee",
+    LRD:"Liberian Dollar", LSL:"Lesotho Loti", LYD:"Libyan Dinar",
+    MAD:"Moroccan Dirham", MDL:"Moldovan Leu", MGA:"Malagasy Ariary",
+    MKD:"Macedonian Denar", MMK:"Myanmar Kyat", MNT:"Mongolian Tögrög",
+    MOP:"Macanese Pataca", MUR:"Mauritian Rupee", MWK:"Malawian Kwacha",
+    MXN:"Mexican Peso", MYR:"Malaysian Ringgit", MZN:"Mozambican Metical",
+    NAD:"Namibian Dollar", NGN:"Nigerian Naira", NOK:"Norwegian Krone",
+    NPR:"Nepalese Rupee", NZD:"New Zealand Dollar",
+    OMR:"Omani Rial",
+    PAB:"Panamanian Balboa", PEN:"Peruvian Sol", PHP:"Philippine Peso",
+    PKR:"Pakistani Rupee", PLN:"Polish Zloty", PYG:"Paraguayan Guarani",
+    QAR:"Qatari Riyal",
+    RON:"Romanian Leu", RSD:"Serbian Dinar", RUB:"Russian Ruble",
+    RWF:"Rwandan Franc",
+    SAR:"Saudi Riyal", SCR:"Seychellois Rupee", SDG:"Sudanese Pound",
+    SEK:"Swedish Krona", SGD:"Singapore Dollar", SLL:"Sierra Leonean Leone",
+    SOS:"Somali Shilling", SRD:"Surinamese Dollar", SSP:"South Sudanese Pound",
+    SZL:"Swazi Lilangeni",
+    THB:"Thai Baht", TJS:"Tajikistani Somoni", TND:"Tunisian Dinar",
+    TRY:"Turkish Lira", TWD:"New Taiwan Dollar", TZS:"Tanzanian Shilling",
+    UAH:"Ukrainian Hryvnia", UGX:"Ugandan Shilling", USD:"US Dollar",
+    UYU:"Uruguayan Peso", VES:"Venezuelan Bolívar",
+    VND:"Vietnamese Dong", XAF:"CFA Franc (Central Africa)",
+    XCD:"East Caribbean Dollar", XOF:"CFA Franc (West Africa)",
+    XPF:"CFP Franc", ZAR:"South African Rand",
+    ZMW:"Zambian Kwacha", ZWL:"Zimbabwean Dollar"
+  },
+  es: {
+    AFN:"Afgani afgano", ALL:"Lek albanés", AMD:"Dram armenio",
+    ANG:"Florín antillano neerlandés", AOA:"Kwanza de Angola",
+    ARS:"Peso argentino", AUD:"Dólar australiano", AWG:"Florín arubeño",
+    AZN:"Manat azerbaiyano", BAM:"Marco convertible de Bosnia y Herzegovina",
+    BBD:"Dólar de Barbados", BDT:"Taka de Bangladés", BGN:"Leva búlgaro",
+    BHD:"Dinar de Baréin", BIF:"Franco burundés", BND:"Dólar de Brunéi",
+    BOB:"Boliviano", BRL:"Real brasileño", BSD:"Dólar de las Bahamas",
+    BTN:"Ngultrum butanés", BWP:"Pula de Botsuana",
+    CAD:"Dólar canadiense", CHF:"Franco suizo", CLP:"Peso chileno",
+    CNY:"Yuan chino (renminbi)", COP:"Peso colombiano",
+    CRC:"Colón costarricense", CUP:"Peso cubano", CVE:"Escudo caboverdiano",
+    CZK:"Corona checa",
+    DKK:"Corona danesa", DOP:"Peso dominicano", DZD:"Dinar argelino",
+    EGP:"Libra egipcia", ERN:"Nakfa eritreo", ETB:"Bir etíope",
+    EUR:"Euro",
+    GHS:"Cedi ghanés", GIP:"Libra de Gibraltar", GMD:"Dalasi gambiano",
+    GNF:"Franco guineano", GTQ:"Quetzal guatemalteco",
+    HNL:"Lempira hondureño", HRK:"Kuna croata", HUF:"Forinto húngaro",
+    IDR:"Rupia indonesia", ILS:"Nuevo séquel israelí", INR:"Rupia india",
+    IQD:"Dinar iraquí", IRR:"Rial iraní", ISK:"Corona islandesa",
+    JMD:"Dólar jamaicano", JOD:"Dinar jordano", JPY:"Yen japonés",
+    KES:"Chelín keniano", KGS:"Som kirguís", KHR:"Riel camboyano",
+    KPW:"Won norcoreano", KRW:"Won surcoreano", KWD:"Dinar kuwaití",
+    KZT:"Tengue kazajo",
+    LAK:"Kip laosiano", LBP:"Libra libanesa", LKR:"Rupia ceilandesa",
+    LRD:"Dólar liberiano", LSL:"Loti de Lesoto", LYD:"Dinar libio",
+    MAD:"Dírham marroquí", MDL:"Leu moldavo", MGA:"Ariari malgache",
+    MKD:"Denar macedonio", MMK:"Kyat birmano", MNT:"Tugrik mongol",
+    MOP:"Pataca de Macao", MUR:"Rupia de Mauricio", MWK:"Kuacha de Malaui",
+    MXN:"Peso mexicano", MYR:"Ringit malasio", MZN:"Metical mozambiqueño",
+    NAD:"Dólar de Namibia", NGN:"Naira nigeriano", NOK:"Corona noruega",
+    NPR:"Rupia nepalí", NZD:"Dólar neozelandés",
+    OMR:"Rial omaní",
+    PAB:"Balboa panameño", PEN:"Sol peruano", PHP:"Peso filipino",
+    PKR:"Rupia pakistaní", PLN:"Złoty polaco", PYG:"Guaraní paraguayo",
+    QAR:"Rial catarí",
+    RON:"Leu rumano", RSD:"Dinar serbio", RUB:"Rublo ruso",
+    RWF:"Franco ruandés",
+    SAR:"Rial saudí", SCR:"Rupia seychellense", SDG:"Libra sudanesa",
+    SEK:"Corona sueca", SGD:"Dólar singapurense", SLL:"Leona sierraleonesa",
+    SOS:"Chelín somalí", SRD:"Dólar surinamés", SSP:"Libra sursudanesa",
+    SZL:"Lilangeni suazi",
+    THB:"Baht tailandés", TJS:"Somoni tayiko", TND:"Dinar tunecino",
+    TRY:"Lira turca", TWD:"Nuevo dólar taiwanés", TZS:"Chelín tanzano",
+    UAH:"Grivna ucraniana", UGX:"Chelín ugandés", USD:"Dólar estadounidense",
+    UYU:"Peso uruguayo", VES:"Bolívar venezolano",
+    VND:"Dong vietnamita", XAF:"Franco CFA (África Central)",
+    XCD:"Dólar del Caribe Oriental", XOF:"Franco CFA (África Occidental)",
+    XPF:"Franco CFP", ZAR:"Rand sudafricano",
+    ZMW:"Kuacha zambiano", ZWL:"Dólar zimbabuense"
+  }
+};
+
+/* ================= LOGIC ================= */
+const fromSelect = document.getElementById("from");
+const toSelect = document.getElementById("to");
+const amountInput = document.getElementById("amount");
+const resultDiv = document.getElementById("result");
+
+let currentLang = "en";
+
+function buildCurrencySelects() {
+  const fromVal = fromSelect.value || "CZK";
+  const toVal = toSelect.value || "EUR";
+
+  fromSelect.innerHTML = "";
+  toSelect.innerHTML = "";
+
+  currencyCodes.forEach(code => {
+    fromSelect.add(
+      new Option(`${code} - ${currencyNames[currentLang][code]}`, code)
+    );
+    toSelect.add(
+      new Option(`${code} - ${currencyNames[currentLang][code]}`, code)
+    );
+  });
+
+  fromSelect.value = fromVal;
+  toSelect.value = toVal;
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  title.textContent = texts[lang].title;
+  amountInput.placeholder = texts[lang].amount;
+  convertBtn.textContent = texts[lang].convert;
+  sourceText.textContent = texts[lang].source;
+  disclaimerText.textContent = texts[lang].disclaimer;
+
+  btnEN.classList.toggle("active", lang === "en");
+  btnES.classList.toggle("active", lang === "es");
+
+  buildCurrencySelects();
+}
+
+btnEN.onclick = () => setLanguage("en");
+btnES.onclick = () => setLanguage("es");
+
+swapBtn.onclick = () => {
+  [fromSelect.value, toSelect.value] = [toSelect.value, fromSelect.value];
+};
+
+convertBtn.onclick = () => {
+  if (!amountInput.value) return;
+
+  fetch(`https://hexarate.paikama.co/api/rates/${fromSelect.value}/${toSelect.value}/latest`)
+    .then(r => r.json())
+    .then(d => {
+      resultDiv.textContent =
+        `${amountInput.value} ${fromSelect.value} ≈ ${(amountInput.value * d.data.mid).toFixed(2)} ${toSelect.value}`;
+    });
+};
+
+setLanguage("en");
+</script>
+
+</body>
+</html>
